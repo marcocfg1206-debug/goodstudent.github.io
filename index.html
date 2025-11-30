@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría Good Student S.A.</title>
+    <style>
+        /* --- 1. ESTILOS GENERALES Y FONDO --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab, #6a11cb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 1;
+            width: 95%;
+            max-width: 1000px;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-weight: 300;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        /* --- CONTENEDOR PARA BOTONES INTRODUCTORIOS (CRISTIAN Y ROSLY) --- */
+        .intro-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* Espacio entre los botones */
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-intro {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 15px 30px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 200px; /* Para que tengan el mismo ancho mínimo */
+        }
+
+        .btn-intro:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* GRID DE BOTONES PRINCIPALES */
+        .grid-botones {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 0 auto;
+            padding: 20px;
+            max-width: 900px;
+            max-height: 60vh; /* Ajustado para dar espacio a los botones de arriba */
+            overflow-y: auto;
+            padding-bottom: 50px;
+        }
+        
+        .grid-botones::-webkit-scrollbar { display: none; }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px 20px;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-glass:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-3px) scale(1.02); border-color: rgba(255, 255, 255, 0.5); }
+        .btn-glass::after { content: '→'; font-size: 1.2rem; opacity: 0.7; }
+
+        .btn-info { grid-column: span 1; }
+        .btn-cuestionarios { grid-column: span 2; background: rgba(255, 215, 0, 0.15); text-align: center; justify-content: center; font-weight: bold; }
+        .btn-cartas { grid-column: span 2; background: rgba(0, 191, 255, 0.15); text-align: center; justify-content: center; font-weight: bold; }
+        .btn-papeles1 { grid-column: span 2; background: rgba(46, 204, 113, 0.15); text-align: center; justify-content: center; font-weight: bold; }
+        .btn-papeles2 { grid-column: span 2; background: rgba(155, 89, 182, 0.15); text-align: center; justify-content: center; font-weight: bold; }
+        .btn-reporte { grid-column: span 2; background: rgba(231, 76, 60, 0.25); border: 1px solid rgba(231, 76, 60, 0.5); text-align: center; justify-content: center; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3); margin-top: 10px; padding: 25px; }
+
+        .btn-cuestionarios::after, .btn-cartas::after, .btn-papeles1::after, .btn-papeles2::after, .btn-reporte::after { content: '≣'; margin-left: 10px;}
+
+        /* MODALES */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); 
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+            z-index: 100; padding: 20px; box-sizing: border-box;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-content-standard { background: rgba(30, 30, 30, 0.75); backdrop-filter: blur(30px); border: 1px solid rgba(255, 255, 255, 0.1); color: white; }
+        .modal-content-opaque { background: rgba(18, 18, 18, 0.98); backdrop-filter: blur(50px); border: 1px solid rgba(255, 255, 255, 0.15); color: white; }
+        .modal-content-paper { background: #ffffff; color: #1a1a1a; border: none; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+        .modal-content-paper .modal-body { color: #333; font-family: "Times New Roman", Times, serif; font-size: 1.1rem; }
+        .modal-content-paper h2 { border-bottom: 2px solid #333; color: #000; }
+        .modal-content-paper .close-btn { background: #333; color: #fff; }
+
+        .modal-box { padding: 40px; border-radius: 24px; max-width: 900px; width: 100%; text-align: left; transform: scale(0.9); transition: transform 0.3s; max-height: 85vh; overflow-y: auto; }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-header h2 { margin: 0; font-weight: 600; font-size: 1.8rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 20px;}
+        .modal-body { line-height: 1.6; font-size: 0.95rem; white-space: pre-wrap; }
+        .close-btn { background: #fff; color: #000; border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; font-weight: bold; margin-top: 25px; width: 100%; transition: transform 0.2s; }
+        .close-btn:hover { transform: scale(1.02); }
+
+        /* PICKER */
+        #pickerModal .modal-box { max-width: 400px; padding: 20px; text-align: center; background: rgba(20, 20, 20, 0.9); backdrop-filter: blur(20px); color: white; }
+        .picker-container { position: relative; height: 200px; overflow: hidden; margin: 20px 0; mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent); }
+        .picker-list { list-style: none; padding: 0; margin: 0; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
+        .picker-list::-webkit-scrollbar { display: none; }
+        .picker-padding { height: 80px; } 
+        .picker-item { height: 40px; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; font-size: 1.1rem; color: rgba(255,255,255,0.4); transition: all 0.2s; cursor: pointer; }
+        .picker-highlight { position: absolute; top: 50%; left: 0; right: 0; height: 40px; margin-top: -20px; background: rgba(255, 255, 255, 0.15); border-top: 1px solid rgba(255, 255, 255, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.3); pointer-events: none; z-index: 5; backdrop-filter: blur(2px); }
+        .picker-item.selected { color: #fff; transform: scale(1.1); font-weight: bold; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .action-btn { background: #007aff; color: white; border: none; padding: 15px 40px; border-radius: 12px; font-size: 1.1rem; cursor: pointer; width: 100%; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Auditoría de Estados Financieros</h1>
+        <div class="subtitle">Good Student S.A.</div>
+
+        <div class="intro-buttons">
+            <button class="btn-intro" onclick="showCristianInfo()">
+                Cristian - Intro
+            </button>
+            <button class="btn-intro" onclick="showRoslyInfo()">
+                Rosly - Normas
+            </button>
+        </div>
+        
+        <div class="grid-botones">
+            <button class="btn-glass btn-info" onclick="showStaticInfo('Hallazgos Activos', 'Se identificó diferencia de Q.1,500.00 en caja y productos obsoletos en inventario.')">Hallazgos Activos</button>
+            <button class="btn-glass btn-info" onclick="showStaticInfo('Revisión Pasivos', 'Proveedores conciliados. Préstamos bancarios verificados según plan de amortización.')">Revisión Pasivos</button>
+            <button class="btn-glass btn-info" onclick="showStaticInfo('Patrimonio', 'Capital autorizado coincide con patente. Dividendos verificados en actas.')">Patrimonio</button>
+            <button class="btn-glass btn-info" onclick="showStaticInfo('Resultados', 'Ingresos cotejados con IVA/ISR. Gastos no deducibles identificados.')">Resultados</button>
+
+            <button class="btn-glass btn-cuestionarios" onclick="openPicker('cuestionarios')">Cuestionarios Control Interno</button>
+            <button class="btn-glass btn-cartas" onclick="openPicker('cartas')">Cartas de Auditoría</button>
+            <button class="btn-glass btn-papeles1" onclick="openPicker('papeles1')">Papeles de Trabajo - Parte 1</button>
+            <button class="btn-glass btn-papeles2" onclick="openPicker('papeles2')">Papeles de Trabajo - Parte 2</button>
+            <button class="btn-glass btn-reporte" onclick="openPicker('reporte')">INFORME DE AUDITORÍA FINAL</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="textModal">
+        <div class="modal-box" id="modalBoxContent">
+            <div class="modal-header">
+                <h2 id="modalTitle">Título</h2>
+            </div>
+            <div class="modal-body" id="modalText">Texto...</div>
+            <button class="close-btn" onclick="closeTextModal()">Cerrar Documento</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pickerModal">
+        <div class="modal-box modal-content-standard">
+            <div class="modal-header">
+                <h2 id="pickerTitle">Seleccionar</h2>
+            </div>
+            <div class="picker-container">
+                <div class="picker-highlight"></div>
+                <ul class="picker-list" id="pickerList"></ul>
+            </div>
+            <button class="action-btn" onclick="openSelectedDocument()">Visualizar</button>
+            <button class="close-btn" style="background:transparent; color:#fff; border:1px solid #555; margin-top:10px;" onclick="closePicker()">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- FUNCIÓN BOTÓN CRISTIAN ---
+        function showCristianInfo() {
+            const titulo = "Presentación del Informe";
+            const contenido = `
+<strong>1. Objetivo del Informe</strong>
+[cite_start]El informe busca ofrecer una visión clara y profesional del trabajo de auditoría realizado durante el período especificado. Este objetivo se formaliza desde el inicio mediante la <em>Carta de Propuesta</em> y el <em>Acuerdo de Encargo</em>. [cite: 974, 983]
+
+<strong>2. Información de la Entidad</strong>
+[cite_start]El informe corresponde a la entidad <strong>GOOD STUDENT, S.A.</strong> e incluye el período auditado del año 2024. [cite: 970, 972]
+
+<strong>3. Equipo Auditor</strong>
+El equipo de auditores está encabezado por estudiantes y conformado por siete miembros responsables. [cite_start]La integridad y objetividad de este equipo se sustentan en la <em>Carta de Confidencialidad</em> y la <em>Declaración de Independencia</em>. [cite: 36, 122, 1000]
+
+<strong>4. Formalidad y Presentación</strong>
+[cite_start]La portada refleja la formalidad del proceso, basándose en la evidencia documental obtenida (como la <em>Carta de Manifestaciones</em> de la gerencia) y culmina en la emisión del Dictamen. [cite: 420-425, 801]
+            `;
+            
+            const modalBox = document.getElementById('modalBoxContent');
+            modalBox.classList.remove('modal-content-opaque', 'modal-content-paper');
+            modalBox.classList.add('modal-content-standard');
+            document.getElementById('modalTitle').innerText = titulo;
+            document.getElementById('modalText').innerHTML = contenido;
+            document.getElementById('textModal').classList.add('active');
+        }
+
+        // --- FUNCIÓN BOTÓN ROSLY (NUEVO) ---
+        function showRoslyInfo() {
+            const titulo = "Normas Internacionales de Auditoría (NIA)";
+            const contenido = `
+<strong>Normas Internacionales de Auditoría</strong>
+[cite_start]Las NIA establecen un marco técnico para garantizar la calidad y confiabilidad del trabajo del auditor independiente. [cite: 36, 122, 982]
+
+<strong>Objetivos del auditor (NIA 200)</strong>
+[cite_start]NIA 200 establece los objetivos globales para asegurar un trabajo de auditoría efectivo y confiable, garantizando objetividad e integridad. [cite: 36, 122, 983]
+
+<strong>Acuerdo y planificación (NIA 210 y 300)</strong>
+[cite_start]NIA 210 regula los términos del encargo de auditoría y la NIA 300 orienta la planificación para una auditoría adecuada, incluyendo el entendimiento del negocio. [cite: 109, 985]
+
+<strong>Seguridad razonable y evidencia</strong>
+[cite_start]El objetivo es obtener seguridad razonable de que los estados financieros estén libres de errores o fraudes, apoyado en evidencia de auditoría suficiente y adecuada. [cite: 441, 450, 458]
+
+<strong>Cumplimiento del Código Ético</strong>
+[cite_start]El Código de Ética del IESBA exige integridad, objetividad y competencia profesional en el desarrollo de la auditoría. [cite: 37, 122, 449, 983]
+
+<strong>Declaración de Independencia</strong>
+[cite_start]El auditor debe declarar por escrito su independencia para evitar conflictos de interés y asegurar la imparcialidad del trabajo. [cite: 35-37]
+
+<strong>Confianza en Estados Financieros</strong>
+[cite_start]La ética y la independencia generan transparencia y confianza en los usuarios de los informes financieros y en la credibilidad de los mismos. [cite: 37-38]
+            `;
+            
+            const modalBox = document.getElementById('modalBoxContent');
+            modalBox.classList.remove('modal-content-opaque', 'modal-content-paper');
+            modalBox.classList.add('modal-content-standard');
+            document.getElementById('modalTitle').innerText = titulo;
+            document.getElementById('modalText').innerHTML = contenido;
+            document.getElementById('textModal').classList.add('active');
+        }
+
+        // --- BASES DE DATOS ---
+        const cuestionariosDB = [
+            { nombre: "1. Efectivo y Equivalentes", contenido: "CUESTIONARIO: EFECTIVO\n\n1. ¿Se realizan arqueos regulares? a) Sí, frecuentes.\n2. ¿Quién realiza conciliaciones? a) Contador General.\n3. ¿Caja chica tiene responsable? a) Sí.\n4. ¿Se autorizan desembolsos? a) Sí.\n5. ¿Se liquida caja chica al mes? a) Sí.\n6. ¿Gerencia revisa estados de cuenta? a) Sí.\n7. ¿Endosos restrictivos? a) Sí.\n8. ¿Fianzas de fidelidad? a) Sí.\n9. ¿Prohibido vales en caja? a) Sí.\n10. ¿Archivo seguro de documentos? a) Sí." },
+            { nombre: "2. Cuentas por Cobrar", contenido: "CUESTIONARIO: CXC\n\n1. ¿Manual de crédito? c) No formal, experiencia.\n2. ¿Política reserva incobrables? c) Solo en mora extrema.\n3. ¿Envío estados de cuenta? d) Nunca.\n4. ¿Ajuste facturas anuladas? a) Sí.\n5. ¿Registro inmediato de abonos? a) Sí.\n6. ¿Conciliaciones regulares? a) Mensualmente.\n7. ¿Aprobación créditos excedidos? b) Gerente Ventas.\n8. ¿Segregación funciones venta/cobro? a) Sí.\n9. ¿Recibos prenumerados? a) Sí.\n10. ¿Revisión descuentos? a) Anualmente." },
+            { nombre: "3. Inventarios y CxP", contenido: "CUESTIONARIO: INVENTARIOS\n\n1. ¿Conteo físico regular? a) Cíclico.\n2. ¿Baja inventario obsoleto? b) No, se mantiene en bodega.\n3. ¿Segregación solicita/recibe? a) Sí.\n4. ¿Conciliación con Mayor? a) Sí.\n5. ¿Registro oportuno facturas? a) Sí.\n6. ¿Confirmación saldos proveedores? a) Sí.\n7. ¿Autorización compras crédito? a) Sí.\n8. ¿Docs salida prenumerados? a) Sí.\n9. ¿Provisión prestaciones correcta? a) Sí.\n10. ¿Registro compras ordenado? a) Sí." },
+            { nombre: "4. Propiedad, Planta y Equipo", contenido: "CUESTIONARIO: PPE Y NÓMINA\n\n1. ¿Registro auxiliar activos? a) Sí.\n2. ¿Inspecciones físicas? a) Anualmente.\n3. ¿Política depreciación consistente? a) Sí.\n4. ¿Control indemnizaciones? a) Sí.\n5. ¿Baja activos inservibles? b) No, se mantienen.\n6. ¿Orden compra activos fijos? a) Sí.\n7. ¿Conciliación nómina? a) Mensual.\n8. ¿Control préstamos empleados? a) Sí.\n9. ¿Revisión gastos (combustible)? a) Sí.\n10. ¿Política capitalización? a) Sí." }
+        ];
+
+        const cartasDB = [
+            { nombre: "Carta Propuesta", contenido: "PROPUESTA DE AUDITORÍA\n\nFecha: 03/08/2025\nCliente: Good Student S.A.\n\nObjetivo: Auditar estados financieros al 31/12/2024 bajo NIAs.\nAlcance: Activos, Pasivos, Patrimonio, Resultados.\nMetodología: Enfoque basado en riesgos (NIAs 300, 315, 330).\nHonorarios: Q.15,000 + IVA.\nTiempo: 2 semanas.\n\nAtte. Estudiantes Auditoría S.A." },
+            { nombre: "Requerimiento Información", contenido: "REQUERIMIENTO DE INFORMACIÓN\n\nSolicitamos:\n1. Estados Financieros.\n2. Libro Mayor.\n3. Detalle CxC y CxP.\n4. Conciliaciones Bancarias.\n5. Inventarios físicos.\n6. Nóminas.\n7. Actas.\n\nPlazo: 5 días hábiles." },
+            { nombre: "Carta Confidencialidad", contenido: "CARTA DE CONFIDENCIALIDAD\n\nEl auditor se compromete a guardar absoluta reserva sobre la información obtenida durante el proceso, conforme al Código de Ética de la IFAC." },
+            { nombre: "Independencia", contenido: "DECLARACIÓN DE INDEPENDENCIA\n\nDeclaro que no tengo vínculos financieros, familiares ni laborales con Good Student S.A. que comprometan mi objetividad (NIA 200)." },
+            { nombre: "Manifestaciones", contenido: "CARTA DE MANIFESTACIONES\n\nLa Gerencia confirma que:\n- Los EEFF son razonables.\n- No hay fraudes u omisiones.\n- Se revelaron partes relacionadas.\n- Se cumple la normativa legal." },
+            { nombre: "Confirmación Bancaria", contenido: "CONFIRMACIÓN BANCO INDUSTRIAL\n\nCuenta: xxxx-xxxxx-xxx\nSaldo Libros: Q530,228.00\n\nSe solicita al banco confirmar este saldo al 31/12/2024." }
+        ];
+
+        const papeles1DB = [
+            { nombre: "Conciliación Bancaria", contenido: "PT: CONCILIACIÓN BANCARIA (Banco Industrial)\n\nSaldo según Banco: Q.434,785.00\n(-) Cheques en circulación: (Q.8,622.00)\n(=) Saldo Banco Ajustado: Q.426,163.00\n\nSaldo según Libros: Q.420,335.00\n(+) Notas de Crédito: Q.5,978.00\n(-) Notas de Débito: (Q.150.00)\n(=) Saldo Libros Ajustado: Q.426,163.00" },
+            { nombre: "Estados Financieros 2024", contenido: "PT: ESTADOS FINANCIEROS DETALLADOS\n\nBALANCE GENERAL:\nTotal Activo: Q.1,406,930.00\nTotal Pasivo: Q.334,531.00\nCapital: Q.1,072,399.00\nUtilidad del Ejercicio: Q.125,865.00" },
+            { nombre: "Arqueo Caja Central", contenido: "PT: ARQUEO DE CAJA CENTRAL\n\nSaldo Contable: Q.74,300.00\nFísico: Q.74,400.00\nDIFERENCIA: Sobrante +Q.100.00" },
+            { nombre: "Arqueo Caja Chica", contenido: "PT: ARQUEO DE CAJA CHICA\n\nFondo Fijo: Q.5,200.00\nFísico + Vales: Q.5,200.00\nDIFERENCIA: Q.0.00" },
+            { nombre: "Arqueo Sucursal 1", contenido: "PT: ARQUEO CAJA SUCURSAL 1\n\nSaldo Contable: Q.25,965.00\nFísico: Q.24,465.00\nDIFERENCIA: Faltante (Q.1,500.00)" },
+            { nombre: "Analítica CxP", contenido: "PT: ANALÍTICA CUENTAS POR PAGAR\n\nHALLAZGOS:\n1. Préstamo Bancario: Pago de Q.8,333.67 no registrado.\n2. Proveedores: Nota de Crédito de Q.743.00 no operada." },
+            { nombre: "Analítica Inventarios", contenido: "PT: ANALÍTICA INVENTARIOS\n\nHALLAZGOS:\n1. Faltante Físico: (Q.6,500.00)\n2. Obsolescencia: (Q.568.00)\nTotal Ajuste: (Q.7,068.00)" },
+            { nombre: "Analítica PPE", contenido: "PT: PPE\n\nHALLAZGOS:\n1. Vehículos Obsoletos: Q.6,785.00.\n2. Activo Ajeno: Q.2,586.00.\n3. Depreciación no registrada: Q.541.80." },
+            { nombre: "Analítica CxC", contenido: "PT: CXC\n\nHALLAZGOS:\n1. Cliente Deteriorado (Olivia Solares): Q.3,573.00.\n2. NC no operada: Q.2,000.00." },
+            { nombre: "Analítica Proveedores", contenido: "PT: PROVEEDORES\n\nHALLAZGO:\n- Diferencia de Q.743.00 por Nota de Crédito no registrada." }
+        ];
+
+        const papeles2DB = [
+            { nombre: "Analítica Préstamos Bancarios", contenido: "PT: ANALÍTICA PRÉSTAMOS BANCARIOS\n\nHALLAZGO:\n- El saldo contable está sobreestimado en Q.8,333.67.\n- Ambos préstamos vencen en 2025 (Q.108,333.33) -> Reclasificar a PASIVO CORRIENTE." },
+            { nombre: "Analítica Provisiones Laborales", contenido: "PT: PROVISIONES LABORALES\n\nHALLAZGO:\n- Insuficiencia en provisión de Aguinaldo: Solo se provisionó diciembre 2024.\n- Incumplimiento NIC 19." },
+            { nombre: "Analítica Capital Contable", contenido: "PT: CAPITAL CONTABLE\n\nHALLAZGOS:\n1. Reserva Legal Insuficiente: Saldo (Q.25k) debajo del límite legal (Q.117k).\n2. Utilidad Sobreestimada pre-auditoría." },
+            { nombre: "Analítica Gastos Operativos", contenido: "PT: GASTOS OPERACIONALES\n\nTotal: Q.643,219.00\nVentas: Q.198,495.00\nAdmin: Q.444,724.00" },
+            { nombre: "Analítica de Ventas", contenido: "PT: ANÁLISIS DE VENTAS\n\nTotal: Q.831,105.00\nHALLAZGO: Factura anulada en Mayo Q.5,000.00 no ajustada." },
+            { nombre: "Partidas de Ajuste (ACTIVO)", contenido: "RESUMEN AJUSTES (ACTIVO)\n\n1. Caja: +Q.100\n2. CxC Empl: +Q.1,500\n3. Bancos: +Q.3,978\n4. Faltante Inv: -Q.7,068\n5. Incobrables: -Q.3,573" },
+            { nombre: "Partidas de Ajuste (PASIVO)", contenido: "RESUMEN AJUSTES (PASIVO)\n\n1. Proveedores: -Q.743\n2. Préstamos: -Q.8,333\n3. Aguinaldos x Pagar: +Q.6,350" }
+        ];
+
+        const informeDB = [
+            { nombre: "INFORME DEL AUDITOR INDEPENDIENTE", contenido: "INFORME DEL AUDITOR INDEPENDIENTE\n\nSeñores: ACCIONISTAS Y CONSEJO DE ADMINISTRACIÓN\nGOOD STUDENT S.A\n\nOPINIÓN:\nHemos auditado los estados financieros de GOOD STUDENT que comprenden el estado de situación financiera al 31 de diciembre de 2024. En nuestra opinión, los estados financieros presentan razonablemente, en todos los aspectos materiales, la situación financiera de la entidad de conformidad con las NIIF.\n\nFUNDAMENTO:\nLlevamos a cabo nuestra auditoría de conformidad con las Normas Internacionales de Auditoría (NIA) y somos independientes de la entidad según el Código de Ética del IESBA.\n\nAUDITORES Y CONSULTORES MARCO CIFUENTES G." },
+            { nombre: "ESTADOS FINANCIEROS 2024 (Balance)", contenido: "BALANCE GENERAL COMPARATIVO (Al 31/12/2024)\n\nACTIVOS\n- Corriente: Q.694,365.00\n- No Corriente: Q.710,544.00\nTOTAL ACTIVO: Q.1,404,909.00\n\nPASIVOS\n- Corriente: Q.1,070,378.00\n\nCAPITAL\n- Capital Social: Q.146,745.00\n- Utilidad Ejercicio: Q.187,786.00\nTOTAL CAPITAL: Q.334,531.00\n\nTOTAL PASIVO Y CAPITAL: Q.1,404,909.00" },
+            { nombre: "ESTADO DE RESULTADOS 2024", contenido: "ESTADO DE RESULTADOS (2024)\n\nINGRESOS OPERACIÓN: Q.831,005.00\n\n(-) GASTOS OPERACIÓN: Q.643,219.00\n   - Administración: Q.444,724.00\n   - Ventas: Q.198,495.00\n\nUTILIDAD DEL EJERCICIO: Q.187,786.00" },
+            { nombre: "HALLAZGOS DE CONTROL INTERNO", contenido: "RESUMEN DE HALLAZGOS DE CONTROL INTERNO\n\n1. CAJA Y BANCOS: Faltante de Q.1,600.00 en arqueos y notas de débito no operadas.\n2. CXC: Falta de estimación para cuentas incobrables (3%).\n3. INVENTARIOS: Faltante de mercadería (Q.6,500) y acceso libre a bodega.\n4. PPE: Falta de auxiliar detallado y etiquetado de activos.\n5. PROVISIONES LABORALES: No se registran mensualmente (devengo).\n6. COSTO DE VENTAS: No se registra simultáneamente con la venta.\n7. GASTOS NO DEDUCIBLES: Gastos soportados con recibos simples (contingencia fiscal).\n8. RESERVA LEGAL: No se ha separado el 5% obligatorio.\n\nRECOMENDACIÓN GENERAL: Implementar inventario perpetuo, restringir accesos y formalizar registros auxiliares." }
+        ];
+
+        // --- LÓGICA DEL PICKER ---
+        const pickerList = document.getElementById('pickerList');
+        let selectedDocIndex = 0; let currentDB = []; let currentType = ''; 
+
+        function openPicker(type) {
+            currentType = type;
+            if (type === 'cuestionarios') { currentDB = cuestionariosDB; document.getElementById('pickerTitle').innerText = "Cuestionarios"; }
+            else if (type === 'cartas') { currentDB = cartasDB; document.getElementById('pickerTitle').innerText = "Cartas"; }
+            else if (type === 'papeles1') { currentDB = papeles1DB; document.getElementById('pickerTitle').innerText = "Papeles Parte 1"; }
+            else if (type === 'papeles2') { currentDB = papeles2DB; document.getElementById('pickerTitle').innerText = "Papeles Parte 2"; }
+            else if (type === 'reporte') { currentDB = informeDB; document.getElementById('pickerTitle').innerText = "INFORME FINAL"; }
+
+            renderPickerList();
+            document.getElementById('pickerModal').classList.add('active');
+            setTimeout(() => scrollToItem(0), 100);
+        }
+
+        function renderPickerList() {
+            pickerList.innerHTML = '<li class="picker-padding"></li>';
+            currentDB.forEach((doc, index) => {
+                const li = document.createElement('li');
+                li.className = 'picker-item';
+                li.innerText = doc.nombre;
+                li.dataset.index = index;
+                li.onclick = () => scrollToItem(index); 
+                pickerList.appendChild(li);
+            });
+            const endPad = document.createElement('li');
+            endPad.className = 'picker-padding';
+            pickerList.appendChild(endPad);
+        }
+
+        pickerList.addEventListener('scroll', () => {
+            const items = document.querySelectorAll('.picker-item');
+            const containerCenter = pickerList.scrollTop + (pickerList.clientHeight / 2);
+            let closestDist = Infinity; let closestIndex = 0;
+            items.forEach((item, index) => {
+                const itemCenter = item.offsetTop + (item.clientHeight / 2);
+                const dist = Math.abs(containerCenter - itemCenter);
+                item.classList.remove('selected');
+                if (dist < closestDist) { closestDist = dist; closestIndex = index; }
+            });
+            if (items[closestIndex]) { items[closestIndex].classList.add('selected'); selectedDocIndex = closestIndex; }
+        });
+
+        function scrollToItem(index) {
+            const items = document.querySelectorAll('.picker-item');
+            if (items[index]) { items[index].scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        }
+
+        // --- LÓGICA MODALES ---
+        function closePicker() { document.getElementById('pickerModal').classList.remove('active'); }
+
+        function openSelectedDocument() {
+            closePicker();
+            const modalBox = document.getElementById('modalBoxContent');
+            const doc = currentDB[selectedDocIndex];
+
+            modalBox.classList.remove('modal-content-standard', 'modal-content-opaque', 'modal-content-paper');
+            if (currentType === 'papeles1' || currentType === 'papeles2') { modalBox.classList.add('modal-content-opaque'); }
+            else if (currentType === 'reporte') { modalBox.classList.add('modal-content-paper'); }
+            else { modalBox.classList.add('modal-content-standard'); }
+
+            document.getElementById('modalTitle').innerText = doc.nombre;
+            document.getElementById('modalText').innerText = doc.contenido;
+            setTimeout(() => { document.getElementById('textModal').classList.add('active'); }, 300);
+        }
+
+        function closeTextModal() { document.getElementById('textModal').classList.remove('active'); }
+
+        function showStaticInfo(titulo, texto) {
+            const modalBox = document.getElementById('modalBoxContent');
+            modalBox.classList.remove('modal-content-opaque', 'modal-content-paper');
+            modalBox.classList.add('modal-content-standard');
+            document.getElementById('modalTitle').innerText = titulo;
+            document.getElementById('modalText').innerText = texto;
+            document.getElementById('textModal').classList.add('active');
+        }
+    </script>
+</body>
+</html>
